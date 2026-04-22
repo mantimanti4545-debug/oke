@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesli Kitap Okuyucu</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .book-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 80%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 { color: #333; }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: none;
+            margin-bottom: 20px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus { border-color: #FF4B2B; }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            color: white;
+        }
+
+        #startBtn { background-color: #2ecc71; }
+        #pauseBtn { background-color: #f1c40f; }
+        #stopBtn { background-color: #e74c3c; }
+
+        button:hover { opacity: 0.9; transform: scale(1.05); }
+        button:active { transform: scale(0.95); }
+
+        .status {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+<div class="book-container">
+    <h1>Sesli Kitap Okuyucu</h1>
+    <p>Aşağıya okutmak istediğin metni yapıştır:</p>
+    
+    <textarea id="textToRead" placeholder="Buraya bir hikaye veya kitap bölümü yazın...">Bir varmış, bir yokmuş. Uzak diyarlarda yazılım geliştirmeyi çok seven bir genç varmış. Bir gün tarayıcısına 'beni oku' demiş ve macera başlamış...</textarea>
+
+    <div class="controls">
+        <button id="startBtn">▶ Başla / Devam Et</button>
+        <button id="pauseBtn">⏸ Durdur</button>
+        <button id="stopBtn">⏹ Sıfırla</button>
+    </div>
+
+    <div class="status" id="statusLabel">Hazır</div>
+</div>
+
+<script>
+    const textInput = document.getElementById('textToRead');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const statusLabel = document.getElementById('statusLabel');
+
+    let synth = window.speechSynthesis;
+    let utterance;
+
+    startBtn.addEventListener('click', () => {
+        // Eğer zaten okunuyorsa ve duraklatılmışsa devam et
+        if (synth.paused && synth.speaking) {
+            synth.resume();
+            statusLabel.innerText = "Okumaya devam ediliyor...";
+            return;
+        }
+
+        // Yeni bir okuma başlat
+        if (textInput.value !== '') {
+            synth.cancel(); // Önceki okumayı temizle
+            
+            utterance = new SpeechSynthesisUtterance(textInput.value);
+            utterance.lang = 'tr-TR'; // Türkçe dil ayarı
+            utterance.rate = 1; // Okuma hızı
+            
+            utterance.onend = () => {
+                statusLabel.innerText = "Okuma bitti.";
+            };
+
+            synth.speak(utterance);
+            statusLabel.innerText = "Okunuyor...";
+        }
+    });
+
+    pauseBtn.addEventListener('click', () => {
+        if (synth.speaking && !synth.paused) {
+            synth.pause();
+            statusLabel.innerText = "Duraklatıldı.";
+        }
+    });
+
+    stopBtn.addEventListener('click', () => {
+        synth.cancel();
+        statusLabel.innerText = "Sıfırlandı.";
+    });
+</script>
+
+</body>
+</html>
